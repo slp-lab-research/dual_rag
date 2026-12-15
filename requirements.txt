@@ -1,0 +1,18 @@
+# Core
+torch>=2.4
+transformers>=4.45
+accelerate>=0.34
+peft>=0.13
+trl>=0.11
+bitsandbytes>=0.43
+
+# Retrieval / embedding
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+
+# Data / utilities
+pandas
+pyyaml
+pdfplumber
+scikit-learn
+tqdm

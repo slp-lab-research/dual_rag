@@ -1,0 +1,65 @@
+# Tiny smoke-test config: trains for a few steps to verify the full pipeline.
+
+paths:
+  cad_root: ./external/cad_naacl2021
+  cad_codebook_pdf: ./external/cad_naacl2021/data/cad_codebook_april2021.pdf
+  graph_dir: ./external/cad_naacl2021/data/graph
+  train_tsv: ./external/cad_naacl2021/data/graph/cad_train.tsv
+  dev_tsv:   ./external/cad_naacl2021/data/graph/cad_dev.tsv
+  test_tsv:  ./external/cad_naacl2021/data/graph/cad_test.tsv
+  train_graph_jsonl: ./external/cad_naacl2021/data/graph/cad_graph_train.jsonl
+  dev_graph_jsonl:   ./external/cad_naacl2021/data/graph/cad_graph_dev.jsonl
+  test_graph_jsonl:  ./external/cad_naacl2021/data/graph/cad_graph_test.jsonl
+  out_dir: ./outputs
+  data_dir: ./data/smoke
+  log_dir:  ./logs
+
+embedder:
+  model: BAAI/bge-base-en-v1.5
+  batch_size: 64
+  device: cuda
+  normalize: true
+  max_seq_length: 384
+
+retrieval:
+  codebook: {top_k: 2}
+  exemplar: {top_k: 3, pool: train, exclude_self: true}
+  conversation: {max_hops: 2, include_siblings: true, include_parent_chain: true, text_truncate: 400}
+
+labels:
+  primary: [Neutral, IdentityDirectedAbuse, AffiliationDirectedAbuse, PersonDirectedAbuse, CounterSpeech, Slur]
+
+llm:
+  model: Qwen/Qwen2.5-0.5B-Instruct   # tiny model for smoke test
+  max_seq_len: 2048
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: bfloat16
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: ["q_proj","v_proj"]
+  bias: none
+
+training:
+  output_dir: ./outputs/lora_smoke
+  num_epochs: 1
+  per_device_batch_size: 1
+  grad_accum: 4
+  learning_rate: 2.0e-4
+  warmup_ratio: 0.0
+  weight_decay: 0.0
+  logging_steps: 1
+  eval_steps: 5
+  save_steps: 10
+  save_total_limit: 1
+  max_grad_norm: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  seed: 42
+
+inference:
+  max_new_tokens: 64
+  temperature: 0.0
+  do_sample: false

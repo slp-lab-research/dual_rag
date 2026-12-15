@@ -1,0 +1,81 @@
+# Full: system + codebook (top_k=10, atomic) + exemplars (top_k=3).
+# Same retrieval as no_system.yaml but with system prompt enabled — used to
+# isolate the effect of the system prompt vs no_system ablation.
+
+paths:
+  cad_root: ./external/cad_naacl2021
+  cad_codebook_pdf: ./external/cad_naacl2021/data/cad_codebook_april2021.pdf
+  graph_dir: ./external/cad_naacl2021/data/graph
+  train_tsv: ./external/cad_naacl2021/data/graph/cad_train.tsv
+  dev_tsv:   ./external/cad_naacl2021/data/graph/cad_dev.tsv
+  test_tsv:  ./external/cad_naacl2021/data/graph/cad_test.tsv
+  train_graph_jsonl: ./external/cad_naacl2021/data/graph/cad_graph_train.jsonl
+  dev_graph_jsonl:   ./external/cad_naacl2021/data/graph/cad_graph_dev.jsonl
+  test_graph_jsonl:  ./external/cad_naacl2021/data/graph/cad_graph_test.jsonl
+  out_dir:  ./outputs
+  data_dir: ./data/with_system
+  log_dir:  ./logs/with_system
+
+embedder:
+  model: BAAI/bge-base-en-v1.5
+  batch_size: 64
+  device: cuda
+  normalize: true
+  max_seq_length: 384
+
+retrieval:
+  codebook:
+    top_k: 10                # <- 10 chunks, one sentence each (same as no_system.yaml)
+    atomic_sentences: true   # ← 1 chunk = 1 sentence
+  exemplar: {top_k: 3, pool: train, exclude_self: true}
+  conversation:
+    max_hops: 2
+    include_siblings: true
+    include_parent_chain: true
+    text_truncate: 400
+
+prompt:
+  skip_system: false         # <- KEEP the system prompt (the only difference vs no_system)
+
+labels:
+  primary:
+    - Neutral
+    - IdentityDirectedAbuse
+    - AffiliationDirectedAbuse
+    - PersonDirectedAbuse
+    - CounterSpeech
+
+llm:
+  model: Qwen/Qwen2.5-7B-Instruct
+  max_seq_len: 4096
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: bfloat16
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]
+  bias: none
+
+training:
+  output_dir: ./outputs/lora_5class_with_system
+  num_epochs: 3
+  per_device_batch_size: 1
+  grad_accum: 16
+  learning_rate: 2.0e-4
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  logging_steps: 25
+  eval_steps: 200
+  save_steps: 200
+  save_total_limit: 3
+  max_grad_norm: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  seed: 42
+
+inference:
+  max_new_tokens: 64
+  temperature: 0.0
+  do_sample: false

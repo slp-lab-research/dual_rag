@@ -1,0 +1,26 @@
+# Local CAD release and generated experiment artifacts
+/external/
+/data/
+/outputs/
+/logs/
+*.log
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local credentials and OS metadata
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
